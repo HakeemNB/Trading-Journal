@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Journal FTT">
+    <title>Trading Journal Harian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#0b0f19',
+                        darkcard: '#131b2e',
+                        darkborder: '#1e293b',
+                        profit: '#00c076',
+                        loss: '#ff4d4f',
+                        accent: '#2962ff',
+                        withdraw: '#f59e0b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Pengoptimuman sentuhan dan skrin iPhone */
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom, 32px);
+        }
+        input, select, textarea, button {
+            font-size: 16px !important; /* Elak Safari iPhone auto-zoom semasa menaip */
+            touch-action: manipulation;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-accent selection:text-white overflow-x-hidden">
+
+    <!-- Notifikasi Toast Terapung (Menggantikan alert()) -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 w-[92%] max-w-sm pointer-events-none">
+        <div id="toastContent" class="px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center justify-between backdrop-blur-md">
+            <span id="toastMessage">Mesej</span>
+        </div>
+    </div>
+
+    <!-- Bekas Utama Mesra Mobile -->
+    <div class="max-w-md mx-auto px-4 pt-5 pb-16 space-y-5">
+
+        <!-- Header & Butang Tetapan / Backup -->
+        <header class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-profit inline-block animate-pulse"></span>
+                    Trading Journal
+                </h1>
+                <p id="currentDateDisplay" class="text-xs text-slate-400 mt-0.5">Hari Ini</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btnOpenBackupHeader" class="px-3 py-2 min-h-[40px] rounded-xl bg-darkcard border border-darkborder text-xs font-bold text-accent hover:text-white active:scale-95 transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                    <span>Backup</span>
+                </button>
+                <button type="button" id="btnOpenSettings" class="p-2.5 min-w-[40px] min-h-[40px] rounded-xl bg-darkcard border border-darkborder text-slate-300 hover:text-white active:scale-95 transition flex items-center justify-center" title="Tetapan Modal & Sasaran">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Kad Ringkasan Akaun Utama -->
+        <section class="bg-gradient-to-br from-[#162038] to-[#111827] border border-darkborder rounded-3xl p-5 shadow-lg space-y-4">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">BAKI AKAUN SEMASA</span>
+                    <div class="flex items-baseline gap-2.5 mt-1">
+                        <h2 id="currentBalanceDisplay" class="text-3xl font-extrabold text-white">$51.13</h2>
+                        <button type="button" id="btnEditModalInline" class="text-xs text-accent font-bold underline py-1 px-1">Edit Modal</button>
+                    </div>
+                </div>
+                <button type="button" id="btnOpenWithdraw" class="px-4 py-2.5 min-h-[44px] rounded-2xl bg-withdraw text-slate-950 hover:bg-amber-400 font-extrabold text-xs flex items-center gap-1.5 active:scale-95 transition shrink-0 shadow-md shadow-withdraw/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span>Withdraw</span>
+                </button>
+            </div>
+
+            <!-- Panel Withdraw Terbina Dalam -->
+            <div id="withdrawInlinePanel" class="hidden bg-darkbg/95 border border-withdraw/50 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-withdraw">Rekod Pengeluaran (Withdraw)</h4>
+                        <p class="text-[11px] text-slate-400">Tolak baki tanpa menjejaskan Win Rate</p>
+                    </div>
+                    <button type="button" id="btnCloseWithdraw" class="w-8 h-8 rounded-xl bg-darkcard text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
+                </div>
+
+                <!-- Butang Pilihan Pantas Withdraw -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-wd-amount="20.00" data-wd-note="Gaji Mingguan" class="wd-preset-btn py-2.5 rounded-xl bg-darkcard border border-withdraw/30 text-withdraw font-bold text-xs active:scale-95 transition">$20.00<span class="block text-[10px] text-slate-400 font-normal">Gaji</span></button>
+                    <button type="button" data-wd-amount="25.35" data-wd-note="Keluarkan Modal Asal" class="wd-preset-btn py-2.5 rounded-xl bg-darkcard border border-withdraw/30 text-withdraw font-bold text-xs active:scale-95 transition">$25.35<span class="block text-[10px] text-slate-400 font-normal">Modal Asal</span></button>
+                    <button type="button" data-wd-amount="10.00" data-wd-note="Gaji Tambahan" class="wd-preset-btn py-2.5 rounded-xl bg-darkcard border border-withdraw/30 text-withdraw font-bold text-xs active:scale-95 transition">$10.00<span class="block text-[10px] text-slate-400 font-normal">Bonus</span></button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-withdraw font-bold">$</span>
+                        <input type="number" id="withdrawAmountInput" step="0.01" min="0.01" placeholder="Jumlah Withdraw (USD)" inputmode="decimal"
+                            class="w-full bg-darkcard border border-darkborder rounded-xl pl-8 pr-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-withdraw">
+                    </div>
+                    <input type="text" id="withdrawNoteInput" placeholder="Nota (Contoh: Gaji Minggu 1 / Modal Asal)"
+                        class="w-full bg-darkcard border border-darkborder rounded-xl px-3.5 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-withdraw">
+                    <button type="button" id="btnSubmitWithdraw" class="w-full py-3 min-h-[44px] rounded-xl bg-withdraw hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+                        Sahkan Withdraw Sekarang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Net P/L Trading & Jumlah Withdraw -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-darkbg/60 rounded-2xl px-3.5 py-2.5 border border-darkborder/70 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400 font-medium">Net P/L Trade</span>
+                    <span id="totalNetPLDisplay" class="text-sm font-extrabold text-profit">+$0.00</span>
+                </div>
+                <div class="bg-darkbg/60 rounded-2xl px-3.5 py-2.5 border border-darkborder/70 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400 font-medium">Jumlah Withdraw</span>
+                    <span id="totalWithdrawnDisplay" class="text-sm font-extrabold text-withdraw">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Bar Kemajuan Sasaran Harian & Had Rugi -->
+            <div class="bg-darkbg/70 rounded-2xl p-3.5 border border-darkborder/80 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-medium">Prestasi Hari Ini:</span>
+                    <span id="todayPLDisplay" class="font-bold text-sm text-white">+$0.00</span>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="dailyProgressBar" class="h-full bg-profit transition-all duration-500 rounded-full" style="width: 0%"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <span id="dailyLossLabel">Had Rugi: -$5.00</span>
+                    <span id="dailyStatusBadge" class="font-medium text-slate-300">Disiplin Lot 0.01</span>
+                    <span id="dailyTargetLabel">Sasaran: +$4.00</span>
+                </div>
+            </div>
+
+            <!-- Statistik Ringkas (Win Rate, Jumlah Trade, Mingguan) -->
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+                <div class="bg-darkbg/50 rounded-2xl p-3 border border-darkborder/60 text-center">
+                    <span class="text-[11px] text-slate-400 block">Win Rate</span>
+                    <span id="winRateDisplay" class="text-base font-bold text-white mt-0.5 block">0%</span>
+                </div>
+                <div class="bg-darkbg/50 rounded-2xl p-3 border border-darkborder/60 text-center">
+                    <span class="text-[11px] text-slate-400 block">Jumlah Trade</span>
+                    <span id="totalTradesDisplay" class="text-base font-bold text-white mt-0.5 block">0</span>
+                </div>
+                <div class="bg-darkbg/50 rounded-2xl p-3 border border-darkborder/60 text-center">
+                    <span class="text-[11px] text-slate-400 block">Minggu Ini</span>
+                    <span id="weeklyPLDisplay" class="text-base font-bold text-profit mt-0.5 block">+$0.00</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Borang Pantas Tambah Rekod Trade -->
+        <section class="bg-darkcard border border-darkborder rounded-3xl p-5 shadow-md space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Tambah Rekod Trade</h3>
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-accent/15 text-accent font-semibold">Auto-Simpan</span>
+            </div>
+
+            <form id="tradeForm" class="space-y-4">
+                <!-- Pilihan Pantas Pair -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-medium text-slate-400">Pair / Instrumen</label>
+                        <button type="button" id="toggleEditPairsBtn" class="text-[11px] font-semibold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder">
+                            Urus Pair
+                        </button>
+                    </div>
+
+                    <!-- Deretan Cip Pair Kegemaran -->
+                    <div id="pairChipsContainer" class="flex flex-wrap gap-1.5 pb-1.5">
+                        <button type="button" data-pair="XAUUSD" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border border-accent text-white bg-accent/20 active:scale-95 transition">XAUUSD</button>
+                        <button type="button" data-pair="BTCUSD" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border bg-darkbg border-darkborder text-slate-300 active:scale-95 transition">BTCUSD</button>
+                        <button type="button" data-pair="EURUSD" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border bg-darkbg border-darkborder text-slate-300 active:scale-95 transition">EURUSD</button>
+                        <button type="button" data-pair="GBPUSD" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border bg-darkbg border-darkborder text-slate-300 active:scale-95 transition">GBPUSD</button>
+                        <button type="button" data-pair="USDJPY" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border bg-darkbg border-darkborder text-slate-300 active:scale-95 transition">USDJPY</button>
+                        <button type="button" data-pair="USDCAD" class="pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border bg-darkbg border-darkborder text-slate-300 active:scale-95 transition">USDCAD</button>
+                        <button type="button" id="btnShowAddPair" class="px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold bg-accent/15 border border-dashed border-accent text-accent active:scale-95 transition">+ Tambah</button>
+                    </div>
+
+                    <!-- Kotak Input Inline Tambah Pair Baharu -->
+                    <div id="inlineAddPairBox" class="hidden mt-2 bg-darkbg border border-accent/50 rounded-2xl p-3 space-y-2">
+                        <span class="text-[11px] font-bold text-accent block">Tambah Pair Kegemaran Baharu</span>
+                        <div class="flex gap-2">
+                            <input type="text" id="newPairNameInput" placeholder="Contoh: GBPJPY / NAS100"
+                                class="flex-1 bg-darkcard border border-darkborder rounded-xl px-3 py-2 text-white font-bold uppercase text-sm focus:outline-none focus:border-accent">
+                            <button type="button" id="btnConfirmAddPair" class="px-4 py-2 rounded-xl bg-accent text-white font-bold text-xs shrink-0">Simpan</button>
+                            <button type="button" id="btnCancelAddPair" class="px-3 py-2 rounded-xl bg-darkcard text-slate-400 font-bold text-xs shrink-0">✕</button>
+                        </div>
+                    </div>
+
+                    <input type="text" id="pairInput" placeholder="Contoh: XAUUSD" value="XAUUSD" required
+                        class="w-full mt-2 bg-darkbg border border-darkborder rounded-xl px-3.5 py-3 text-white font-bold uppercase focus:outline-none focus:border-accent">
+                </div>
+
+                <!-- Jenis Posisi (Buy/Sell) & Saiz Lot -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Posisi</label>
+                        <div class="grid grid-cols-2 gap-1.5 bg-darkbg p-1 rounded-xl border border-darkborder">
+                            <button type="button" id="btnBuy" class="py-2 rounded-lg text-xs font-bold bg-accent text-white transition">BUY</button>
+                            <button type="button" id="btnSell" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">SELL</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="lotInput" class="block text-xs font-medium text-slate-400 mb-1.5">Saiz Lot</label>
+                        <input type="number" id="lotInput" step="0.01" min="0.01" value="0.01" required
+                            class="w-full bg-darkbg border border-darkborder rounded-xl px-3.5 py-2 text-white font-semibold focus:outline-none focus:border-accent">
+                    </div>
+                </div>
+
+                <!-- Togol + Profit / - Loss & Jumlah USD -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Keputusan Trade (USD)</label>
+                    <div class="flex gap-2">
+                        <div class="grid grid-cols-2 gap-1 bg-darkbg p-1 rounded-xl border border-darkborder shrink-0 w-36">
+                            <button type="button" id="btnProfit" class="py-2 rounded-lg text-xs font-bold bg-profit text-slate-950 transition">+ PROFIT</button>
+                            <button type="button" id="btnLoss" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">- LOSS</button>
+                        </div>
+                        <div class="relative flex-1">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                            <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required
+                                class="w-full bg-darkbg border border-darkborder rounded-xl pl-8 pr-3.5 py-2.5 text-white font-bold focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarikh & Masa -->
+                <div>
+                    <label for="dateTimeInput" class="block text-xs font-medium text-slate-400 mb-1.5">Tarikh & Masa</label>
+                    <input type="datetime-local" id="dateTimeInput" required
+                        class="w-full bg-darkbg border border-darkborder rounded-xl px-3.5 py-2.5 text-slate-200 text-sm focus:outline-none focus:border-accent">
+                </div>
+
+                <!-- Nota / Sebab Entry -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Nota / Sebab Entry</label>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5">
+                        <button type="button" data-note="Breakout" class="note-chip px-3 py-2 rounded-xl text-xs bg-darkbg border border-darkborder text-slate-300 active:scale-95 transition shrink-0">Breakout</button>
+                        <button type="button" data-note="Rejection Wick" class="note-chip px-3 py-2 rounded-xl text-xs bg-darkbg border border-darkborder text-slate-300 active:scale-95 transition shrink-0">Rejection Wick</button>
+                        <button type="button" data-note="Pullback / Retest" class="note-chip px-3 py-2 rounded-xl text-xs bg-darkbg border border-darkborder text-slate-300 active:scale-95 transition shrink-0">Pullback / Retest</button>
+                        <button type="button" data-note="Scalping" class="note-chip px-3 py-2 rounded-xl text-xs bg-darkbg border border-darkborder text-slate-300 active:scale-95 transition shrink-0">Scalping</button>
+                        <button type="button" data-note="Cut Loss Awal" class="note-chip px-3 py-2 rounded-xl text-xs bg-darkbg border border-darkborder text-slate-300 active:scale-95 transition shrink-0">Cut Loss Awal</button>
+                    </div>
+                    <input type="text" id="noteInput" placeholder="Tulis nota ringkas (pilihan)..."
+                        class="w-full mt-1 bg-darkbg border border-darkborder rounded-xl px-3.5 py-3 text-slate-200 text-sm focus:outline-none focus:border-accent">
+                </div>
+
+                <!-- Butang Simpan -->
+                <button type="submit" class="w-full py-3.5 min-h-[48px] rounded-2xl bg-accent hover:bg-blue-600 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-accent/25 transition">
+                    Simpan Rekod Trade
+                </button>
+            </form>
+        </section>
+
+        <!-- Sejarah Rekod Trade & Withdraw -->
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">Sejarah Rekod</h3>
+                <button type="button" id="btnExportCSV" class="text-xs font-semibold text-accent hover:underline flex items-center gap-1 py-1.5 px-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
+
+            <!-- Kotak Paparan CSV Inline (Jika Safari data: URL sekat muat turun terus) -->
+            <div id="csvExportBox" class="hidden bg-darkcard border border-accent/40 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-accent">Data CSV (Boleh Salin ke Excel / Numbers)</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="btnSelectAllCSV" class="px-2.5 py-1 rounded-lg bg-accent text-white text-[11px] font-bold">Pilih Semua</button>
+                        <button type="button" id="btnCloseCSVBox" class="px-2 py-1 rounded-lg bg-darkbg text-slate-400 text-xs font-bold">✕</button>
+                    </div>
+                </div>
+                <textarea id="csvOutputText" rows="4" readonly class="w-full bg-darkbg border border-darkborder rounded-xl p-2.5 text-xs text-slate-200 font-mono focus:outline-none"></textarea>
+            </div>
+
+            <!-- Tab Penapis -->
+            <div class="grid grid-cols-4 gap-1 bg-darkcard p-1 rounded-2xl border border-darkborder">
+                <button type="button" data-filter="TODAY" id="filterToday" class="filter-tab py-2.5 rounded-xl text-xs font-bold bg-accent text-white transition">Hari Ini</button>
+                <button type="button" data-filter="WEEK" id="filterWeek" class="filter-tab py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Minggu Ini</button>
+                <button type="button" data-filter="WITHDRAW" id="filterWithdraw" class="filter-tab py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Withdraw</button>
+                <button type="button" data-filter="ALL" id="filterAll" class="filter-tab py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">Semua</button>
+            </div>
+
+            <!-- Senarai Rekod -->
+            <div id="tradesList" class="space-y-2.5">
+                <div class="bg-darkcard/60 border border-dashed border-darkborder rounded-2xl p-6 text-center">
+                    <p class="text-xs text-slate-400">Belum ada rekod hari ini. Mulakan catatan pertama anda!</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal Tetapan Modal, Sasaran & Backup Data -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="bg-darkcard border border-darkborder w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">Tetapan Akaun & Backup</h3>
+                <button type="button" id="btnCloseSettings" class="w-9 h-9 rounded-xl bg-darkbg text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <!-- Sandaran & Pulih Data JSON (Diletakkan di bahagian atas modal supaya terus nampak) -->
+            <div class="bg-darkbg/90 border border-accent/40 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-accent">Backup / Restore Data (iPhone)</span>
+                    <span id="storageModeBadge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Memori Sedia</span>
+                </div>
+
+                <!-- Bahagian 1: Jana & Salin Kod Backup -->
+                <div class="space-y-2 pt-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-200">1. Kod Backup Semasa:</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnCopyBackup" class="px-2.5 py-1.5 rounded-lg bg-darkcard border border-darkborder text-[11px] font-bold text-slate-200 active:scale-95 transition">Jana Semula</button>
+                            <button type="button" id="btnSelectAllBackup" class="px-3 py-1.5 rounded-lg bg-accent text-white text-[11px] font-bold active:scale-95 transition">Pilih Semua & Copy</button>
+                        </div>
+                    </div>
+                    <textarea id="backupOutputText" rows="3" readonly placeholder="Ketik Jana Semula untuk paparkan kod..." class="w-full bg-darkcard border border-accent/50 rounded-xl p-2.5 text-xs text-slate-200 font-mono focus:outline-none"></textarea>
+                    <p class="text-[10px] text-slate-400">Selepas ketik <strong>Pilih Semua & Copy</strong>, tekan <strong>Copy</strong> pada menu timbul iPhone dan tampal di aplikasi <strong>Notes</strong>.</p>
+                </div>
+
+                <!-- Bahagian 2: Pulihkan Data -->
+                <div class="space-y-2 pt-2 border-t border-darkborder/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-profit">2. Pulihkan Data Lama:</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="btnSelectAllRestore" class="px-2.5 py-1.5 rounded-lg bg-darkcard border border-darkborder text-[11px] font-bold text-slate-300 active:scale-95 transition">Pilih Semua</button>
+                            <button type="button" id="btnClearRestore" class="px-2.5 py-1.5 rounded-lg bg-loss/15 border border-loss/30 text-[11px] font-bold text-loss active:scale-95 transition">Kosongkan</button>
+                        </div>
+                    </div>
+                    <textarea id="restoreInput" rows="3" placeholder="Ketik dalam kotak ini & tekan Paste kod dari Notes..." class="w-full bg-darkcard border border-darkborder rounded-xl p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-profit"></textarea>
+                    <button type="button" id="btnConfirmRestore" class="w-full py-2.5 min-h-[42px] rounded-xl bg-profit text-slate-950 font-extrabold text-xs active:scale-95 transition">Sahkan Pulih Data Sekarang</button>
+                </div>
+            </div>
+
+            <!-- Tetapan Modal Permulaan & Sasaran -->
+            <div class="space-y-3 pt-1">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Modal Permulaan (USD)</label>
+                    <input type="number" id="settingInitialBalance" step="0.01" inputmode="decimal"
+                        class="w-full bg-darkbg border border-darkborder rounded-xl px-3.5 py-2.5 text-white font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Sasaran Harian (+$)</label>
+                        <input type="number" id="settingDailyTarget" step="0.5" inputmode="decimal"
+                            class="w-full bg-darkbg border border-darkborder rounded-xl px-3.5 py-2.5 text-profit font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Had Rugi Harian ($)</label>
+                        <input type="number" id="settingDailyLossLimit" step="0.5" inputmode="decimal"
+                            class="w-full bg-darkbg border border-darkborder rounded-xl px-3.5 py-2.5 text-loss font-bold">
+                    </div>
+                </div>
+                <button type="button" id="btnSaveSettings" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm">Simpan Tetapan Modal</button>
+            </div>
+
+            <div class="pt-1">
+                <button type="button" id="resetBtn" class="w-full py-2.5 rounded-2xl bg-loss/15 text-loss border border-loss/30 text-xs font-bold">
+                    Padam Semua Rekod (Reset)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // --- PENYIMPANAN SELAMAT (KEBAL SECURITYERROR DALAM IOS DATA: URL) ---
+            const STORAGE_KEY_TRADES = 'my_trading_journal_trades_v2';
+            const STORAGE_KEY_SETTINGS = 'my_trading_journal_settings_v2';
+            const STORAGE_KEY_PAIRS = 'my_trading_journal_pairs_v2';
+
+            const memoryFallback = {};
+            let isPersistentStorageAvailable = false;
+
+            function safeGetItem(key) {
+                try {
+                    const val = window.localStorage.getItem(key);
+                    isPersistentStorageAvailable = true;
+                    return val !== null ? val : (memoryFallback[key] || null);
+                } catch (e) {
+                    isPersistentStorageAvailable = false;
+                    return memoryFallback[key] || null;
+                }
+            }
+
+            function safeSetItem(key, value) {
+                memoryFallback[key] = value;
+                try {
+                    window.localStorage.setItem(key, value);
+                    isPersistentStorageAvailable = true;
+                } catch (e) {
+                    isPersistentStorageAvailable = false;
+                }
+            }
+
+            // --- STATE APLIKASI ---
+            const DEFAULT_PAIRS = ['XAUUSD', 'BTCUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCAD'];
+
+            let settings = {
+                initialBalance: 51.13,
+                dailyTarget: 4.00,
+                dailyLossLimit: 5.00
+            };
+
+            let pairs = [...DEFAULT_PAIRS];
+            let trades = [];
+            let isEditingPairs = false;
+            let currentPositionType = 'BUY';
+            let currentOutcomeType = 'PROFIT';
+            let currentFilter = 'TODAY';
+            let pendingDeleteId = null;
+            let resetConfirmStage = false;
+            let toastTimeout = null;
+
+            // --- INISIALISASI ---
+            function initApp() {
+                try {
+                    const savedSettings = safeGetItem(STORAGE_KEY_SETTINGS);
+                    if (savedSettings) {
+                        settings = { ...settings, ...JSON.parse(savedSettings) };
+                    }
+                    const savedTrades = safeGetItem(STORAGE_KEY_TRADES);
+                    if (savedTrades) {
+                        const parsedTrades = JSON.parse(savedTrades);
+                        if (Array.isArray(parsedTrades)) trades = parsedTrades;
+                    }
+                    const savedPairs = safeGetItem(STORAGE_KEY_PAIRS);
+                    if (savedPairs) {
+                        const parsedPairs = JSON.parse(savedPairs);
+                        if (Array.isArray(parsedPairs) && parsedPairs.length > 0) {
+                            pairs = parsedPairs;
+                        }
+                    }
+                } catch (e) {
+                    // Kekal gunakan nilai lalai jika JSON rosak
+                }
+
+                bindEvents();
+                setDefaultDateTime();
+                updateDateHeader();
+                renderPairChips();
+                renderDashboard();
+                renderTrades();
+
+                const badge = document.getElementById('storageModeBadge');
+                if (badge) {
+                    badge.textContent = isPersistentStorageAvailable ? 'Auto-Simpan Aktif' : 'Mod Tab Safari (Guna Backup)';
+                }
+            }
+
+            function persistData() {
+                safeSetItem(STORAGE_KEY_TRADES, JSON.stringify(trades));
+                safeSetItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                safeSetItem(STORAGE_KEY_PAIRS, JSON.stringify(pairs));
+            }
+
+            function setDefaultDateTime() {
+                const input = document.getElementById('dateTimeInput');
+                if (!input) return;
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                input.value = now.toISOString().slice(0, 16);
+            }
+
+            function updateDateHeader() {
+                const el = document.getElementById('currentDateDisplay');
+                if (!el) return;
+                const options = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+                el.textContent = new Date().toLocaleDateString('ms-MY', options);
+            }
+
+            // --- HELPER PILIH SEMUA & COPY UNTUK IPHONE ---
+            function selectAndCopyTextarea(textareaEl, successMsg) {
+                if (!textareaEl || !textareaEl.value) {
+                    showToast("Kotak teks kosong.", "warning");
+                    return;
+                }
+                textareaEl.focus();
+                textareaEl.select();
+                textareaEl.setSelectionRange(0, textareaEl.value.length);
+
+                let copied = false;
+                try {
+                    copied = document.execCommand('copy');
+                } catch (e) {
+                    copied = false;
+                }
+
+                if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(textareaEl.value).catch(() => {});
+                }
+
+                showToast(successMsg || "Teks dipilih! Tekan 'Copy' jika menu timbul muncul.", "success");
+            }
+
+            // --- PENGIKAT ACARA SENTUHAN & KLIK (IOS SAFE) ---
+            function bindEvents() {
+                // Header & Modal Tetapan
+                document.getElementById('btnOpenSettings').addEventListener('click', () => openSettingsModal(false));
+                document.getElementById('btnEditModalInline').addEventListener('click', () => openSettingsModal(false));
+                document.getElementById('btnOpenBackupHeader').addEventListener('click', () => openSettingsModal(true));
+                document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+                document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
+
+                // Backup & Restore dengan Butang Pilih Semua / Kosongkan
+                document.getElementById('btnCopyBackup').addEventListener('click', () => {
+                    generateBackupText();
+                    showToast("Kod backup terkini telah dijana!", "success");
+                });
+                document.getElementById('btnSelectAllBackup').addEventListener('click', () => {
+                    const ta = document.getElementById('backupOutputText');
+                    if (!ta.value) generateBackupText();
+                    selectAndCopyTextarea(ta, "Kod dipilih! Tekan 'Copy' & simpan di Notes.");
+                });
+                document.getElementById('btnSelectAllRestore').addEventListener('click', () => {
+                    const ta = document.getElementById('restoreInput');
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
+                });
+                document.getElementById('btnClearRestore').addEventListener('click', () => {
+                    const ta = document.getElementById('restoreInput');
+                    ta.value = '';
+                    ta.focus();
+                    showToast("Kotak pulih data dikosongkan.", "warning");
+                });
+                document.getElementById('btnConfirmRestore').addEventListener('click', restoreBackupData);
+                document.getElementById('resetBtn').addEventListener('click', confirmResetData);
+
+                // Panel Withdraw (Inline Drawer)
+                document.getElementById('btnOpenWithdraw').addEventListener('click', () => {
+                    const panel = document.getElementById('withdrawInlinePanel');
+                    panel.classList.toggle('hidden');
+                    if (!panel.classList.contains('hidden')) {
+                        document.getElementById('withdrawAmountInput').focus();
+                    }
+                });
+                document.getElementById('btnCloseWithdraw').addEventListener('click', () => {
+                    document.getElementById('withdrawInlinePanel').classList.add('hidden');
+                });
+
+                document.querySelectorAll('.wd-preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const amt = parseFloat(btn.getAttribute('data-wd-amount'));
+                        const note = btn.getAttribute('data-wd-note');
+                        document.getElementById('withdrawAmountInput').value = amt.toFixed(2);
+                        const noteInput = document.getElementById('withdrawNoteInput');
+                        if (!noteInput.value.trim()) noteInput.value = note;
+                    });
+                });
+
+                document.getElementById('btnSubmitWithdraw').addEventListener('click', submitWithdraw);
+
+                // Pengurusan Pair
+                document.getElementById('toggleEditPairsBtn').addEventListener('click', toggleEditPairsMode);
+                document.getElementById('btnConfirmAddPair').addEventListener('click', saveNewPair);
+                document.getElementById('btnCancelAddPair').addEventListener('click', () => {
+                    document.getElementById('inlineAddPairBox').classList.add('hidden');
+                });
+                document.getElementById('pairInput').addEventListener('input', renderPairChips);
+
+                // Togol Posisi & Keputusan Trade
+                document.getElementById('btnBuy').addEventListener('click', () => setPositionType('BUY'));
+                document.getElementById('btnSell').addEventListener('click', () => setPositionType('SELL'));
+                document.getElementById('btnProfit').addEventListener('click', () => setOutcomeType('PROFIT'));
+                document.getElementById('btnLoss').addEventListener('click', () => setOutcomeType('LOSS'));
+
+                // Cip Nota Pantas
+                document.querySelectorAll('.note-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('noteInput').value = btn.getAttribute('data-note');
+                    });
+                });
+
+                // Hantar Borang Trade
+                document.getElementById('tradeForm').addEventListener('submit', submitTradeForm);
+
+                // Tab Penapis & Export CSV
+                document.querySelectorAll('.filter-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        setFilter(tab.getAttribute('data-filter'));
+                    });
+                });
+                document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+                document.getElementById('btnSelectAllCSV').addEventListener('click', () => {
+                    selectAndCopyTextarea(document.getElementById('csvOutputText'), "Data CSV dipilih! Tekan 'Copy'.");
+                });
+                document.getElementById('btnCloseCSVBox').addEventListener('click', () => {
+                    document.getElementById('csvExportBox').classList.add('hidden');
+                });
+            }
+
+            // --- CIP PAIR KEGEMARAN & TAMBAH PAIR ---
+            function renderPairChips() {
+                const container = document.getElementById('pairChipsContainer');
+                const currentSelected = document.getElementById('pairInput').value.trim().toUpperCase();
+
+                container.innerHTML = '';
+
+                pairs.forEach(pair => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isSelected = currentSelected === pair;
+
+                    if (isEditingPairs) {
+                        btn.className = 'px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold bg-loss/15 border border-loss/40 text-loss flex items-center gap-1.5 active:scale-95 transition';
+                        btn.innerHTML = `<span>${pair}</span><span class="text-[10px] bg-loss text-white rounded-full w-4 h-4 inline-flex items-center justify-center">✕</span>`;
+                        btn.addEventListener('click', () => removePair(pair));
+                    } else {
+                        btn.className = `pair-chip px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold border active:scale-95 transition ${isSelected ? 'border-accent text-white bg-accent/20' : 'bg-darkbg border-darkborder text-slate-300'}`;
+                        btn.textContent = pair;
+                        btn.addEventListener('click', () => {
+                            document.getElementById('pairInput').value = pair;
+                            renderPairChips();
+                        });
+                    }
+                    container.appendChild(btn);
+                });
+
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-bold bg-accent/15 border border-dashed border-accent text-accent hover:bg-accent/25 active:scale-95 transition';
+                addBtn.textContent = '+ Tambah';
+                addBtn.addEventListener('click', () => {
+                    const box = document.getElementById('inlineAddPairBox');
+                    box.classList.remove('hidden');
+                    const inp = document.getElementById('newPairNameInput');
+                    inp.value = '';
+                    inp.focus();
+                });
+                container.appendChild(addBtn);
+            }
+
+            function toggleEditPairsMode() {
+                isEditingPairs = !isEditingPairs;
+                const btn = document.getElementById('toggleEditPairsBtn');
+                btn.textContent = isEditingPairs ? 'Selesai' : 'Urus Pair';
+                btn.className = isEditingPairs
+                    ? 'text-[11px] font-bold text-profit px-2.5 py-1 rounded-lg bg-profit/15 border border-profit/40'
+                    : 'text-[11px] font-semibold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-darkbg border border-darkborder';
+                renderPairChips();
+            }
+
+            function saveNewPair() {
+                const raw = document.getElementById('newPairNameInput').value.trim().toUpperCase().replace(/[^A-Z0-9.]/g, '');
+                if (!raw) {
+                    showToast("Sila taip nama pair (contoh: GBPJPY).", "error");
+                    return;
+                }
+                if (!pairs.includes(raw)) {
+                    pairs.push(raw);
+                    persistData();
+                }
+                document.getElementById('pairInput').value = raw;
+                document.getElementById('inlineAddPairBox').classList.add('hidden');
+                renderPairChips();
+                showToast(`Pair ${raw} sedia digunakan!`, "success");
+            }
+
+            function removePair(pairToRemove) {
+                if (pairs.length <= 1) {
+                    showToast("Kekalkan sekurang-kurangnya satu pair.", "warning");
+                    return;
+                }
+                pairs = pairs.filter(p => p !== pairToRemove);
+                persistData();
+                if (document.getElementById('pairInput').value.trim().toUpperCase() === pairToRemove) {
+                    document.getElementById('pairInput').value = pairs[0];
+                }
+                renderPairChips();
+                showToast(`Pair ${pairToRemove} dipadam.`, "warning");
+            }
+
+            // --- TOGOL BORANG TRADE ---
+            function setPositionType(type) {
+                currentPositionType = type;
+                const btnBuy = document.getElementById('btnBuy');
+                const btnSell = document.getElementById('btnSell');
+                if (type === 'BUY') {
+                    btnBuy.className = 'py-2 rounded-lg text-xs font-bold bg-accent text-white transition';
+                    btnSell.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                } else {
+                    btnSell.className = 'py-2 rounded-lg text-xs font-bold bg-loss text-white transition';
+                    btnBuy.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                }
+            }
+
+            function setOutcomeType(type) {
+                currentOutcomeType = type;
+                const btnProfit = document.getElementById('btnProfit');
+                const btnLoss = document.getElementById('btnLoss');
+                if (type === 'PROFIT') {
+                    btnProfit.className = 'py-2 rounded-lg text-xs font-bold bg-profit text-slate-950 transition';
+                    btnLoss.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                } else {
+                    btnLoss.className = 'py-2 rounded-lg text-xs font-bold bg-loss text-white transition';
+                    btnProfit.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                }
+            }
+
+            function submitTradeForm(e) {
+                e.preventDefault();
+                const pair = document.getElementById('pairInput').value.trim().toUpperCase();
+                const lot = parseFloat(document.getElementById('lotInput').value) || 0.01;
+                const rawAmount = parseFloat(document.getElementById('amountInput').value);
+                const dateTime = document.getElementById('dateTimeInput').value || new Date().toISOString().slice(0, 16);
+                const note = document.getElementById('noteInput').value.trim();
+
+                if (!pair || isNaN(rawAmount) || rawAmount <= 0) {
+                    showToast("Masukkan jumlah USD yang sah.", "error");
+                    return;
+                }
+
+                const finalPL = currentOutcomeType === 'PROFIT' ? Math.abs(rawAmount) : -Math.abs(rawAmount);
+
+                trades.unshift({
+                    id: Date.now().toString(),
+                    entryType: 'TRADE',
+                    pair,
+                    position: currentPositionType,
+                    lot,
+                    pl: finalPL,
+                    dateTime,
+                    note
+                });
+
+                persistData();
+                renderDashboard();
+                renderTrades();
+
+                document.getElementById('amountInput').value = '';
+                document.getElementById('noteInput').value = '';
+                setDefaultDateTime();
+
+                showToast(
+                    finalPL >= 0 ? `Profit +$${finalPL.toFixed(2)} (${pair}) direkod!` : `Loss -$${Math.abs(finalPL).toFixed(2)} (${pair}) direkod.`,
+                    finalPL >= 0 ? "success" : "warning"
+                );
+            }
+
+            // --- FUNGSI WITHDRAW ---
+            function submitWithdraw() {
+                const rawAmount = parseFloat(document.getElementById('withdrawAmountInput').value);
+                const note = document.getElementById('withdrawNoteInput').value.trim() || 'Pengeluaran Gaji / Modal';
+
+                if (isNaN(rawAmount) || rawAmount <= 0) {
+                    showToast("Sila masukkan jumlah USD withdraw yang sah.", "error");
+                    return;
+                }
+
+                const now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+                trades.unshift({
+                    id: Date.now().toString(),
+                    entryType: 'WITHDRAW',
+                    pair: 'WITHDRAW',
+                    position: 'OUT',
+                    lot: 0,
+                    pl: -Math.abs(rawAmount),
+                    dateTime: now.toISOString().slice(0, 16),
+                    note
+                });
+
+                persistData();
+                renderDashboard();
+                renderTrades();
+
+                document.getElementById('withdrawAmountInput').value = '';
+                document.getElementById('withdrawNoteInput').value = '';
+                document.getElementById('withdrawInlinePanel').classList.add('hidden');
+                showToast(`Withdraw $${rawAmount.toFixed(2)} berjaya direkod! 💸`, "success");
+            }
+
+            // --- PENGIRAAN STATISTIK ---
+            function isSameDay(dateStr1, dateObj2) {
+                const d1 = new Date(dateStr1);
+                if (isNaN(d1.getTime())) return true;
+                return d1.getFullYear() === dateObj2.getFullYear() &&
+                       d1.getMonth() === dateObj2.getMonth() &&
+                       d1.getDate() === dateObj2.getDate();
+            }
+
+            function isCurrentWeek(dateStr) {
+                const d = new Date(dateStr);
+                if (isNaN(d.getTime())) return true;
+                const now = new Date();
+                const dayOfWeek = now.getDay();
+                const diffToMonday = now.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+                const monday = new Date(now.getFullYear(), now.getMonth(), diffToMonday);
+                monday.setHours(0, 0, 0, 0);
+                return d >= monday;
+            }
+
+            function renderDashboard() {
+                const now = new Date();
+                let totalTradingNetPL = 0;
+                let totalWithdrawn = 0;
+                let todayTradingPL = 0;
+                let weeklyTradingPL = 0;
+                let winCount = 0;
+                let tradeCount = 0;
+
+                trades.forEach(t => {
+                    const isWithdraw = t.entryType === 'WITHDRAW' || t.pair === 'WITHDRAW';
+                    if (isWithdraw) {
+                        totalWithdrawn += Math.abs(t.pl);
+                    } else {
+                        tradeCount++;
+                        totalTradingNetPL += t.pl;
+                        if (t.pl > 0) winCount++;
+                        if (isSameDay(t.dateTime, now)) todayTradingPL += t.pl;
+                        if (isCurrentWeek(t.dateTime)) weeklyTradingPL += t.pl;
+                    }
+                });
+
+                const currentBalance = settings.initialBalance + totalTradingNetPL - totalWithdrawn;
+                const winRate = tradeCount > 0 ? Math.round((winCount / tradeCount) * 100) : 0;
+
+                document.getElementById('currentBalanceDisplay').textContent = `$${currentBalance.toFixed(2)}`;
+
+                const netEl = document.getElementById('totalNetPLDisplay');
+                netEl.textContent = `${totalTradingNetPL >= 0 ? '+' : '-'}$${Math.abs(totalTradingNetPL).toFixed(2)}`;
+                netEl.className = `text-sm font-extrabold ${totalTradingNetPL >= 0 ? 'text-profit' : 'text-loss'}`;
+
+                document.getElementById('totalWithdrawnDisplay').textContent = `$${totalWithdrawn.toFixed(2)}`;
+
+                const todayEl = document.getElementById('todayPLDisplay');
+                todayEl.textContent = `${todayTradingPL >= 0 ? '+' : '-'}$${Math.abs(todayTradingPL).toFixed(2)}`;
+                todayEl.className = `font-bold text-sm ${todayTradingPL > 0 ? 'text-profit' : todayTradingPL < 0 ? 'text-loss' : 'text-white'}`;
+
+                const weeklyEl = document.getElementById('weeklyPLDisplay');
+                weeklyEl.textContent = `${weeklyTradingPL >= 0 ? '+' : '-'}$${Math.abs(weeklyTradingPL).toFixed(2)}`;
+                weeklyEl.className = `text-base font-bold mt-0.5 block ${weeklyTradingPL >= 0 ? 'text-profit' : 'text-loss'}`;
+
+                document.getElementById('winRateDisplay').textContent = `${winRate}%`;
+                document.getElementById('totalTradesDisplay').textContent = tradeCount;
+
+                document.getElementById('dailyTargetLabel').textContent = `Sasaran: +$${settings.dailyTarget.toFixed(2)}`;
+                document.getElementById('dailyLossLabel').textContent = `Had Rugi: -$${settings.dailyLossLimit.toFixed(2)}`;
+
+                const progressBar = document.getElementById('dailyProgressBar');
+                const statusBadge = document.getElementById('dailyStatusBadge');
+
+                if (todayTradingPL >= 0) {
+                    const pct = Math.min(100, (todayTradingPL / settings.dailyTarget) * 100);
+                    progressBar.style.width = `${pct}%`;
+                    progressBar.className = 'h-full bg-profit transition-all duration-500 rounded-full';
+
+                    if (todayTradingPL >= settings.dailyTarget) {
+                        statusBadge.textContent = 'Sasaran Tercapai! 🎉';
+                        statusBadge.className = 'font-bold text-profit';
+                    } else if (todayTradingPL > 0) {
+                        statusBadge.textContent = `Baki $${(settings.dailyTarget - todayTradingPL).toFixed(2)} lagi`;
+                        statusBadge.className = 'font-medium text-slate-300';
+                    } else {
+                        statusBadge.textContent = 'Disiplin Lot 0.01';
+                        statusBadge.className = 'font-medium text-slate-400';
+                    }
+                } else {
+                    const lossPct = Math.min(100, (Math.abs(todayTradingPL) / settings.dailyLossLimit) * 100);
+                    progressBar.style.width = `${lossPct}%`;
+                    progressBar.className = 'h-full bg-loss transition-all duration-500 rounded-full';
+
+                    if (Math.abs(todayTradingPL) >= settings.dailyLossLimit) {
+                        statusBadge.textContent = 'HAD RUGI! Berhenti 🛑';
+                        statusBadge.className = 'font-bold text-loss';
+                    } else {
+                        statusBadge.textContent = 'Kawal risiko';
+                        statusBadge.className = 'font-medium text-amber-400';
+                    }
+                }
+            }
+
+            // --- SENARAI SEJARAH REKOD ---
+            function setFilter(filterType) {
+                currentFilter = filterType;
+                document.querySelectorAll('.filter-tab').forEach(tab => {
+                    const tabFilter = tab.getAttribute('data-filter');
+                    if (tabFilter === filterType) {
+                        tab.className = tabFilter === 'WITHDRAW'
+                            ? 'filter-tab py-2.5 rounded-xl text-xs font-bold bg-withdraw text-slate-950 transition'
+                            : 'filter-tab py-2.5 rounded-xl text-xs font-bold bg-accent text-white transition';
+                    } else {
+                        tab.className = 'filter-tab py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+                    }
+                });
+                renderTrades();
+            }
+
+            function renderTrades() {
+                const container = document.getElementById('tradesList');
+                const now = new Date();
+
+                const filtered = trades.filter(t => {
+                    const isWithdraw = t.entryType === 'WITHDRAW' || t.pair === 'WITHDRAW';
+                    if (currentFilter === 'WITHDRAW') return isWithdraw;
+                    if (currentFilter === 'TODAY') return isSameDay(t.dateTime, now);
+                    if (currentFilter === 'WEEK') return isCurrentWeek(t.dateTime);
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="bg-darkcard/60 border border-dashed border-darkborder rounded-2xl p-6 text-center">
+                            <p class="text-xs text-slate-400">Tiada rekod untuk kategori ini.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = '';
+                filtered.forEach(t => {
+                    const isWithdraw = t.entryType === 'WITHDRAW' || t.pair === 'WITHDRAW';
+                    const isProfit = t.pl >= 0;
+                    const dateObj = new Date(t.dateTime);
+                    const formattedTime = !isNaN(dateObj.getTime()) ? dateObj.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }) : '';
+                    const formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toLocaleDateString('ms-MY', { day: '2-digit', month: 'short' }) : '';
+                    const isConfirming = pendingDeleteId === t.id;
+
+                    const card = document.createElement('div');
+                    card.className = isWithdraw
+                        ? 'bg-darkcard border border-withdraw/40 rounded-2xl p-3.5 flex items-center justify-between gap-3'
+                        : 'bg-darkcard border border-darkborder rounded-2xl p-3.5 flex items-center justify-between gap-3';
+
+                    card.innerHTML = isWithdraw ? `
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-withdraw">WITHDRAW</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-withdraw/20 text-withdraw">GAJI</span>
+                                <span class="text-[11px] text-slate-500">${formattedDate} ${formattedTime}</span>
+                            </div>
+                            ${t.note ? `<p class="text-xs text-slate-300 truncate">${t.note}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="font-extrabold text-sm text-withdraw">-$${Math.abs(t.pl).toFixed(2)}</span>
+                            <button type="button" class="del-record-btn px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold transition ${isConfirming ? 'bg-loss text-white' : 'bg-darkbg text-slate-400 hover:text-loss'}">
+                                ${isConfirming ? 'Pasti?' : '✕'}
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-white">${t.pair}</span>
+                                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${t.position === 'BUY' ? 'bg-accent/20 text-accent' : 'bg-loss/20 text-loss'}">
+                                    ${t.position} ${t.lot}
+                                </span>
+                                <span class="text-[11px] text-slate-500">${formattedDate} ${formattedTime}</span>
+                            </div>
+                            ${t.note ? `<p class="text-xs text-slate-400 truncate">${t.note}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <span class="font-extrabold text-sm ${isProfit ? 'text-profit' : 'text-loss'}">
+                                ${isProfit ? '+' : '-'}$${Math.abs(t.pl).toFixed(2)}
+                            </span>
+                            <button type="button" class="del-record-btn px-2.5 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold transition ${isConfirming ? 'bg-loss text-white' : 'bg-darkbg text-slate-400 hover:text-loss'}">
+                                ${isConfirming ? 'Pasti?' : '✕'}
+                            </button>
+                        </div>
+                    `;
+
+                    card.querySelector('.del-record-btn').addEventListener('click', () => handleDeleteClick(t.id));
+                    container.appendChild(card);
+                });
+            }
+
+            function handleDeleteClick(id) {
+                if (pendingDeleteId === id) {
+                    trades = trades.filter(t => t.id !== id);
+                    pendingDeleteId = null;
+                    persistData();
+                    renderDashboard();
+                    renderTrades();
+                    showToast("Rekod dipadam.", "warning");
+                } else {
+                    pendingDeleteId = id;
+                    renderTrades();
+                    setTimeout(() => {
+                        if (pendingDeleteId === id) {
+                            pendingDeleteId = null;
+                            renderTrades();
+                        }
+                    }, 3000);
+                }
+            }
+
+            // --- MODAL TETAPAN & BACKUP ---
+            function generateBackupText() {
+                const payload = JSON.stringify({ settings, pairs, trades });
+                const outputText = document.getElementById('backupOutputText');
+                outputText.value = payload;
+                return outputText;
+            }
+
+            function openSettingsModal(focusBackup) {
+                document.getElementById('settingInitialBalance').value = settings.initialBalance;
+                document.getElementById('settingDailyTarget').value = settings.dailyTarget;
+                document.getElementById('settingDailyLossLimit').value = settings.dailyLossLimit;
+                resetConfirmStage = false;
+                document.getElementById('resetBtn').textContent = 'Padam Semua Rekod (Reset)';
+                generateBackupText();
+                document.getElementById('settingsModal').classList.remove('hidden');
+                if (focusBackup) {
+                    showToast("Kod backup sedia. Ketik 'Pilih Semua & Copy'.", "success");
+                }
+            }
+
+            function closeSettingsModal() {
+                document.getElementById('settingsModal').classList.add('hidden');
+            }
+
+            function saveSettings() {
+                const initBal = parseFloat(document.getElementById('settingInitialBalance').value);
+                const target = parseFloat(document.getElementById('settingDailyTarget').value);
+                const lossLim = parseFloat(document.getElementById('settingDailyLossLimit').value);
+
+                if (isNaN(initBal) || isNaN(target) || isNaN(lossLim) || target <= 0 || lossLim <= 0) {
+                    showToast("Masukkan nilai nombor yang sah.", "error");
+                    return;
+                }
+
+                settings.initialBalance = initBal;
+                settings.dailyTarget = target;
+                settings.dailyLossLimit = lossLim;
+                persistData();
+                renderDashboard();
+                closeSettingsModal();
+                showToast("Tetapan akaun dikemas kini!", "success");
+            }
+
+            function confirmResetData() {
+                const btn = document.getElementById('resetBtn');
+                if (!resetConfirmStage) {
+                    resetConfirmStage = true;
+                    btn.textContent = 'Ketik sekali lagi untuk sahkan padam semua!';
+                    btn.className = 'w-full py-2.5 rounded-2xl bg-loss text-white text-xs font-bold';
+                } else {
+                    trades = [];
+                    persistData();
+                    renderDashboard();
+                    renderTrades();
+                    closeSettingsModal();
+                    showToast("Semua rekod telah dikosongkan.", "warning");
+                }
+            }
+
+            function restoreBackupData() {
+                const raw = document.getElementById('restoreInput').value.trim();
+                if (!raw) {
+                    showToast("Tampal kod backup terlebih dahulu.", "error");
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.settings) settings = { ...settings, ...parsed.settings };
+                    if (Array.isArray(parsed.pairs) && parsed.pairs.length > 0) pairs = parsed.pairs;
+                    if (Array.isArray(parsed.trades)) trades = parsed.trades;
+                    persistData();
+                    renderPairChips();
+                    renderDashboard();
+                    renderTrades();
+                    closeSettingsModal();
+                    showToast("Data berjaya dipulihkan!", "success");
+                } catch (e) {
+                    showToast("Format kod backup tidak sah.", "error");
+                }
+            }
+
+            function exportCSV() {
+                if (trades.length === 0) {
+                    showToast("Tiada rekod untuk dieksport.", "warning");
+                    return;
+                }
+                const headers = ['Tarikh & Masa', 'Jenis', 'Pair', 'Posisi', 'Lot', 'Jumlah (USD)', 'Nota'];
+                const rows = trades.map(t => {
+                    const isWithdraw = t.entryType === 'WITHDRAW' || t.pair === 'WITHDRAW';
+                    return [
+                        `"${t.dateTime.replace('T', ' ')}"`,
+                        isWithdraw ? 'WITHDRAW' : 'TRADE',
+                        t.pair,
+                        isWithdraw ? '-' : t.position,
+                        isWithdraw ? '-' : t.lot,
+                        t.pl.toFixed(2),
+                        `"${(t.note || '').replace(/"/g, '""')}"`
+                    ];
+                });
+
+                const csvRaw = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+                // Paparkan kotak CSV inline supaya sentiasa mudah dicapai pada iPhone
+                const csvBox = document.getElementById('csvExportBox');
+                const csvText = document.getElementById('csvOutputText');
+                csvBox.classList.remove('hidden');
+                csvText.value = csvRaw;
+
+                // Cuba muat turun fail jika disokong oleh pelayar
+                try {
+                    const csvContent = "data:text/csv;charset=utf-8," + csvRaw;
+                    const link = document.createElement('a');
+                    link.setAttribute('href', encodeURI(csvContent));
+                    link.setAttribute('download', `Trading_Journal_${new Date().toISOString().slice(0,10)}.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (e) {
+                    // Abaikan jika disekat oleh Safari
+                }
+
+                showToast("Data CSV dipaparkan di bawah & cuba dimuat turun.", "success");
+            }
+
+            function showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const content = document.getElementById('toastContent');
+                const msgEl = document.getElementById('toastMessage');
+
+                msgEl.textContent = message;
+                if (type === 'success') {
+                    content.className = 'px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center justify-between backdrop-blur-md bg-profit/20 border-profit/40 text-profit';
+                } else if (type === 'error') {
+                    content.className = 'px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center justify-between backdrop-blur-md bg-loss/20 border-loss/40 text-loss';
+                } else {
+                    content.className = 'px-4 py-3 rounded-2xl shadow-xl border text-sm font-semibold flex items-center justify-between backdrop-blur-md bg-amber-500/20 border-amber-500/40 text-amber-300';
+                }
+
+                toast.classList.remove('hidden');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3000);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
